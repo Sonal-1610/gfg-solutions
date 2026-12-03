@@ -1,10 +1,10 @@
 ## 01. 🌟 C++ Solution || Easy Approach and Step by Step Explanation
 
-The problem can be found at the following link: [Question Link](https://www.geeksforgeeks.org/problems/detect-cycle-in-an-undirected-graph/1?_gl=1*xkcq3y*_up*MQ..&gclid=Cj0KCQiA2rTYBhDKARIsAG12UalstkY-O-TXO4qRBauoOUPY8SKjxgWsPaFjJoHFIaBixkIxYnbFbPAaAoJ5EALw_wcB&gbraid=0AAAAAC9yBkDgL5Bmr2h4YYqxycGzCz3e6)
+The problem can be found at the following link: [Question Link](https://www.geeksforgeeks.org/problems/m-coloring-problem-1587115620/1)
 
 ### Problem Description
 
-**Task:** Given an undirected graph with V vertices numbered from 0 to V - 1, represented by an adjacency list adj[][], where adj[u] contains all vertices adjacent to vertex u, find if the graph contains a cycle.Return true if the graph contains a cycle; otherwise, return false.Note: The graph may consist of multiple connected components.Examples:Input: adj[][] = [[1, 2], [0, 2], [0, 1, 3], [2]]
+**Task:** Given an undirected graph consisting of V vertices numbered from 0 to V - 1, represented by an adjacency list adj[][], and an integer m, check whether the graph can be colored using at most m different colors such that no two adjacent vertices have the same color.Note: The graph may be connected or disconnected.Examples:Input: adj[][] = [[1, 3, 2], [0, 3], [3, 0], [1, 2, 0]], m = 3
 
 #### Examples
 
@@ -12,170 +12,62 @@ The problem can be found at the following link: [Question Link](https://www.geek
 
 - **Output:**
 ```text
-true 1 - > 2 - > 0 - > 1 is a cycle.
+true
 ```
+- **Explanation:** It is possible to color the given graph using 3 colors, for example, one of the possible ways vertices can be colored as follows:Vertex 0: Color 1 Vertex 1: Color 2 Vertex 2: Color 2 Vertex 3: Color 3
 
 ##### Example 2
 
 - **Input:**
 ```text
-adj[][] = [[1], [0, 2], [1, 3], [2]]
+adj[][] = [[1, 2], [0, 2], [0, 1]], m = 2
 ```
 - **Output:**
 ```text
-false No cycle in the graph.
+falseExplanation: It is not possible to color the given graph using only 2 colors because vertices 0, 1, and 2 form a triangle.
 ```
 
 ### Time and Auxiliary Space Complexity
 
-- **Expected Time Complexity:** O(V + E)
+- **Expected Time Complexity:** O( V  * m ^ V))
 - **Expected Auxiliary Space Complexity:** O(V)
 
-### Accepted Solutions (3)
+### Accepted Solutions (1)
 
 #### Solution 1 (C++)
 
-- **Submitted:** 2026-12-01 21:36:40
-- **Status:** Correct
-- **Marks:** 0
-
-```cpp
-class Solution {
-  private:
-    bool bfs(int start, const vector<vector<int>>& adj, vector<bool>& visited) {
-        queue<pair<int, int>> q;
-        visited[start] = true;
-        q.push({start, -1});
-
-        while (!q.empty()) {
-            int curr = q.front().first;
-            int parent = q.front().second;
-            q.pop();
-
-            for (int neighbor : adj[curr]) {
-                if (!visited[neighbor]) {
-                    visited[neighbor] = true;
-                    q.push({neighbor, curr});
-                } else if (neighbor != parent) {
-                    return true;
-                }
-            }
-        }
-
-        return false;
-    }
-
-  public:
-    bool isCycle(vector<vector<int>>& adj) {
-        int V = adj.size();
-        vector<bool> visited(V, false);
-
-        for (int i = 0; i < V; i++) {
-            if (!visited[i] && bfs(i, adj, visited)) {
-                return true;
-            }
-        }
-
-        return false;
-    }
-};
-```
-
-#### Solution 2 (C++)
-
-- **Submitted:** 2026-12-01 21:36:32
-- **Status:** Correct
-- **Marks:** 0
-
-```cpp
-class Solution {
-  private:
-    bool bfs(int start, const vector<vector<int>>& adj, vector<bool>& visited) {
-        queue<pair<int, int>> q;
-        visited[start] = true;
-        q.push({start, -1});
-
-        while (!q.empty()) {
-            int curr = q.front().first;
-            int parent = q.front().second;
-            q.pop();
-
-            for (int neighbor : adj[curr]) {
-                if (!visited[neighbor]) {
-                    visited[neighbor] = true;
-                    q.push({neighbor, curr});
-                } else if (neighbor != parent) {
-                    return true;
-                }
-            }
-        }
-
-        return false;
-    }
-
-  public:
-    bool isCycle(vector<vector<int>>& adj) {
-        int V = adj.size();
-        vector<bool> visited(V, false);
-
-        for (int i = 0; i < V; i++) {
-            if (!visited[i] && bfs(i, adj, visited)) {
-                return true;
-            }
-        }
-
-        return false;
-    }
-};
-```
-
-#### Solution 3 (C++)
-
-- **Submitted:** 2025-04-04 22:14:38
+- **Submitted:** 2026-12-03 22:14:45
 - **Status:** Correct
 - **Marks:** 4
 
 ```cpp
 class Solution {
   public:
-    
-        bool isCycle(int V, vector<vector<int>>& edges) {
-        // Code here
-        vector<int>adj[V];
-        for(auto &it:edges){
-            int u=it[0];
-            int v=it[1];
-            adj[u].push_back(v);
-            adj[v].push_back(u);
+    bool isSafe(int node, vector<vector<int>> &adj, vector<int> &color, int c) {
+        for (int neigh : adj[node]) {
+            if (color[neigh] == c) return false;
         }
-        
-        vector<bool>vis(V, 0);
-        vector<int>par(V, -1);
-        
-        for(int i=0; i<V; i++){
-            if(!vis[i]){
-                queue<int>q;
-                q.push(i);
-                vis[i]=1;
-                while(!q.empty()){
-                    int node=q.front();
-                    q.pop();
-                    
-                    for(auto &ngbr:adj[node]){
-                        if(!vis[ngbr]){
-                            vis[ngbr]=1;
-                            par[ngbr]=node;
-                            q.push(ngbr);
-                        }else if(par[node]!=ngbr) return 1;
-                    }
-                }
+        return true;
+    }
+
+    bool solve(int node, vector<vector<int>> &adj, int m, vector<int> &color) {
+        if (node == (int)adj.size()) return true;
+        for (int c = 1; c <= m; c++) {
+            if (isSafe(node, adj, color, c)) {
+                color[node] = c;
+                if (solve(node + 1, adj, m, color)) return true;
+                color[node] = 0;
             }
         }
-        return 0;
+        return false;
     }
-        
-    
+
+    bool graphColoring(vector<vector<int>> &adj, int m) {
+        int V = adj.size();
+        vector<int> color(V, 0);
+        return solve(0, adj, m, color);
+    }
 };
 ```
 
-*Generated on: 12/1/2026, 9:37:05 PM*
+*Generated on: 12/3/2026, 10:15:07 PM*
