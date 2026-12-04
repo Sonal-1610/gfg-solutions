@@ -1,10 +1,10 @@
 ## 01. 🌟 C++ Solution || Easy Approach and Step by Step Explanation
 
-The problem can be found at the following link: [Question Link](https://www.geeksforgeeks.org/problems/m-coloring-problem-1587115620/1)
+The problem can be found at the following link: [Question Link](https://www.geeksforgeeks.org/problems/detect-cycle-in-a-directed-graph/1?_gl=1*sil6qe*_up*MQ..*_gs*MQ..&gclid=Cj0KCQiA5snYBhDCARIsAAfbTj6BMqYJSu-jJ2HbzI5JWoCm-FqT95_mFevPlgIzgXWfuWFy4udpg-EaAovaEALw_wcB&gbraid=0AAAAAC9yBkBXlVu9YpJP4W2AbsDB3-xNy)
 
 ### Problem Description
 
-**Task:** Given an undirected graph consisting of V vertices numbered from 0 to V - 1, represented by an adjacency list adj[][], and an integer m, check whether the graph can be colored using at most m different colors such that no two adjacent vertices have the same color.Note: The graph may be connected or disconnected.Examples:Input: adj[][] = [[1, 3, 2], [0, 3], [3, 0], [1, 2, 0]], m = 3
+**Task:** Given a directed graph with V vertices, numbered from 0 to V - 1, represented by an adjacency list adj[][], where adj[u] contains all vertices reachable from vertex u through a directed edge, check whether the graph contains a cycle.Return true if cycle exists, otherwise; return false.Note: The graph may have multiple connected components. Self-loops are allowed, but repeated edges are not allowed.Examples:Input: adj[][] = [[1], [2], [0, 3], []]
 
 #### Examples
 
@@ -12,62 +12,114 @@ The problem can be found at the following link: [Question Link](https://www.geek
 
 - **Output:**
 ```text
-true
+false
 ```
-- **Explanation:** It is possible to color the given graph using 3 colors, for example, one of the possible ways vertices can be colored as follows:Vertex 0: Color 1 Vertex 1: Color 2 Vertex 2: Color 2 Vertex 3: Color 3
-
-##### Example 2
-
-- **Input:**
-```text
-adj[][] = [[1, 2], [0, 2], [0, 1]], m = 2
-```
-- **Output:**
-```text
-falseExplanation: It is not possible to color the given graph using only 2 colors because vertices 0, 1, and 2 form a triangle.
-```
+- **Explanation:** The graph does not contain any cycle.
 
 ### Time and Auxiliary Space Complexity
 
-- **Expected Time Complexity:** O( V  * m ^ V))
+- **Expected Time Complexity:** O(V + E)
 - **Expected Auxiliary Space Complexity:** O(V)
 
-### Accepted Solutions (1)
+### Accepted Solutions (2)
 
 #### Solution 1 (C++)
 
-- **Submitted:** 2026-12-03 22:14:45
+- **Submitted:** 2026-12-04 21:17:49
+- **Status:** Correct
+- **Marks:** 0
+
+```cpp
+class Solution {
+  public:
+    bool isCyclic(vector<vector<int>>& adj) {
+        // code here
+
+        // if we could not find topological sort of a DAG means Graph is cycle
+
+        int V = adj.size();
+        int count = 0;
+
+        queue<int> q;
+        vector<int> indegree(V, 0);
+
+        for (int u = 0; u < V; ++u) {
+
+            for (int& v : adj[u]) {
+
+                indegree[v]++;
+            }
+        }
+
+        for (int u = 0; u < V; ++u) {
+
+            if (indegree[u] == 0) {
+                q.push(u);
+            }
+        }
+
+        while (!q.empty()) {
+
+            int u = q.front();
+            q.pop();
+            count++;
+
+            for (int& v : adj[u])  {
+                indegree[v]--;
+
+                if (indegree[v] == 0) {
+                    q.push(v);
+                }
+            }
+        }
+
+        return (count == V) ? false : true;
+    }
+};
+```
+
+#### Solution 2 (C++)
+
+- **Submitted:** 2025-04-07 22:16:55
 - **Status:** Correct
 - **Marks:** 4
 
 ```cpp
 class Solution {
   public:
-    bool isSafe(int node, vector<vector<int>> &adj, vector<int> &color, int c) {
-        for (int neigh : adj[node]) {
-            if (color[neigh] == c) return false;
+    bool help(int node,vector<int>&vis,vector<int>&rec,vector<vector<int>>&adj){
+      
+      vis[node]=true;
+      rec[node]=true;
+      for(auto &x:adj[node])
+      {
+          
+          if(rec[x]) return true;
+          if(help(x,vis,rec,adj)) return true;
+      }
+      rec[node]=false;
+      return false;
+  }
+    bool isCyclic(int V, vector<vector<int>> &edges) {
+        // code here
+        vector<vector<int>>adj(V+1);
+        for(auto &x:edges)
+        {
+            adj[x[0]].push_back(x[1]);
         }
-        return true;
-    }
-
-    bool solve(int node, vector<vector<int>> &adj, int m, vector<int> &color) {
-        if (node == (int)adj.size()) return true;
-        for (int c = 1; c <= m; c++) {
-            if (isSafe(node, adj, color, c)) {
-                color[node] = c;
-                if (solve(node + 1, adj, m, color)) return true;
-                color[node] = 0;
+        vector<int>vis(V+1,false),rec(V+1,false);
+        
+        bool flag=false;
+        for(int i=0;i<V;i++)
+        {
+            if(!vis[i])
+            {
+                flag|=help(i,vis,rec,adj);
             }
         }
-        return false;
-    }
-
-    bool graphColoring(vector<vector<int>> &adj, int m) {
-        int V = adj.size();
-        vector<int> color(V, 0);
-        return solve(0, adj, m, color);
+        return flag;
     }
 };
 ```
 
-*Generated on: 12/3/2026, 10:15:07 PM*
+*Generated on: 12/4/2026, 9:18:11 PM*
