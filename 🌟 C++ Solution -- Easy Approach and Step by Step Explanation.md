@@ -1,125 +1,106 @@
 ## 01. 🌟 C++ Solution || Easy Approach and Step by Step Explanation
 
-The problem can be found at the following link: [Question Link](https://www.geeksforgeeks.org/problems/detect-cycle-in-a-directed-graph/1?_gl=1*sil6qe*_up*MQ..*_gs*MQ..&gclid=Cj0KCQiA5snYBhDCARIsAAfbTj6BMqYJSu-jJ2HbzI5JWoCm-FqT95_mFevPlgIzgXWfuWFy4udpg-EaAovaEALw_wcB&gbraid=0AAAAAC9yBkBXlVu9YpJP4W2AbsDB3-xNy)
+The problem can be found at the following link: [Question Link](https://www.geeksforgeeks.org/problems/strongly-connected-components-kosarajus-algo/1)
 
 ### Problem Description
 
-**Task:** Given a directed graph with V vertices, numbered from 0 to V - 1, represented by an adjacency list adj[][], where adj[u] contains all vertices reachable from vertex u through a directed edge, check whether the graph contains a cycle.Return true if cycle exists, otherwise; return false.Note: The graph may have multiple connected components. Self-loops are allowed, but repeated edges are not allowed.Examples:Input: adj[][] = [[1], [2], [0, 3], []]
+**Task:** Given a directed graph with V vertices labeled from 0 to V - 1, represented by an adjacency list adj[][], find the number of strongly connected components (SCCs) in the graph.A strongly connected component is a maximal set of vertices in which every vertex is reachable from every other vertex in the same set.Examples:Input: adj[][] = [[1], [2], [0, 3], [4], [3, 5], []]Output: 3Explanation: The strongly connected components are: {0, 1, 2}, {3, 4} and {5}. Therefore, the total number of SCCs is 3.
 
 #### Examples
 
 ##### Example 1
 
-- **Output:**
+- **Input:**
 ```text
-false
+adj[][] = [[1], [2], [0]]Output: 1
 ```
-- **Explanation:** The graph does not contain any cycle.
+- **Explanation:** All of the nodes are connected to each other. So, there's only one SCC.
 
 ### Time and Auxiliary Space Complexity
 
 - **Expected Time Complexity:** O(V + E)
-- **Expected Auxiliary Space Complexity:** O(V)
+- **Expected Auxiliary Space Complexity:** O(V + E)
 
-### Accepted Solutions (2)
+### Accepted Solutions (1)
 
 #### Solution 1 (C++)
 
-- **Submitted:** 2026-12-04 21:17:49
-- **Status:** Correct
-- **Marks:** 0
-
-```cpp
-class Solution {
-  public:
-    bool isCyclic(vector<vector<int>>& adj) {
-        // code here
-
-        // if we could not find topological sort of a DAG means Graph is cycle
-
-        int V = adj.size();
-        int count = 0;
-
-        queue<int> q;
-        vector<int> indegree(V, 0);
-
-        for (int u = 0; u < V; ++u) {
-
-            for (int& v : adj[u]) {
-
-                indegree[v]++;
-            }
-        }
-
-        for (int u = 0; u < V; ++u) {
-
-            if (indegree[u] == 0) {
-                q.push(u);
-            }
-        }
-
-        while (!q.empty()) {
-
-            int u = q.front();
-            q.pop();
-            count++;
-
-            for (int& v : adj[u])  {
-                indegree[v]--;
-
-                if (indegree[v] == 0) {
-                    q.push(v);
-                }
-            }
-        }
-
-        return (count == V) ? false : true;
-    }
-};
-```
-
-#### Solution 2 (C++)
-
-- **Submitted:** 2025-04-07 22:16:55
+- **Submitted:** 2026-12-05 21:50:39
 - **Status:** Correct
 - **Marks:** 4
 
 ```cpp
 class Solution {
   public:
-    bool help(int node,vector<int>&vis,vector<int>&rec,vector<vector<int>>&adj){
-      
-      vis[node]=true;
-      rec[node]=true;
-      for(auto &x:adj[node])
-      {
-          
-          if(rec[x]) return true;
-          if(help(x,vis,rec,adj)) return true;
-      }
-      rec[node]=false;
-      return false;
-  }
-    bool isCyclic(int V, vector<vector<int>> &edges) {
+    int countSCC(vector<vector<int>>& adj) {
         // code here
-        vector<vector<int>>adj(V+1);
-        for(auto &x:edges)
+        int n = (int)adj.size();
+        vector<vector<int>>radj(n);
+
+
+        for(int i =0;i<n;i++)
         {
-            adj[x[0]].push_back(x[1]);
+            for(int v:adj[i])
+            {
+                radj[v].push_back(i);
+            }
         }
-        vector<int>vis(V+1,false),rec(V+1,false);
-        
-        bool flag=false;
-        for(int i=0;i<V;i++)
+
+        vector<int>topoSort;
+        vector<int>vis(n,0);
+
+        auto f = [&](int u,auto&& f)->void{
+
+            vis[u] = 1;
+            for(int v:adj[u])
+            {
+                if(!vis[v])
+                {
+                    vis[v] = 1;
+                    f(v,f);
+                }
+            }
+            topoSort.push_back(u);
+        };
+
+        for(int i =0;i<n;i++)
         {
             if(!vis[i])
             {
-                flag|=help(i,vis,rec,adj);
+                f(i,f);
             }
         }
-        return flag;
+        reverse(topoSort.begin(),topoSort.end());
+
+
+        vis.assign(n,0);
+
+        auto f2 = [&](int u,auto&& f2)->void{
+
+            vis[u] = 1;
+
+            for(int v:radj[u])
+            {
+                if(!vis[v])
+                {
+                    vis[v] = 1;
+                    f2(v,f2);
+                }
+            }
+        };
+
+        int ans = 0;
+        for(auto i : topoSort)
+        {
+            if(!vis[i])
+            {
+                f2(i,f2);
+                ans++;
+            }
+        }
+        return ans;
     }
 };
 ```
 
-*Generated on: 12/4/2026, 9:18:11 PM*
+*Generated on: 12/5/2026, 9:51:19 PM*
