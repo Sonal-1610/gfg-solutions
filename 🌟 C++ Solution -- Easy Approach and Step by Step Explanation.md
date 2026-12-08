@@ -1,10 +1,10 @@
 ## 01. 🌟 C++ Solution || Easy Approach and Step by Step Explanation
 
-The problem can be found at the following link: [Question Link](https://www.geeksforgeeks.org/problems/shortest-path-with-at-most-k-nodes/1?_gl=1*17u62gf*_up*MQ..*_gs*MQ..&gclid=Cj0KCQiAz9nYBhDbARIsAHKZyouFK4YNysB-L7fhadPB4MxPZVsxT1G8qqDLg5xw3hXGjm_Vo7JryG4aAjlmEALw_wcB&gbraid=0AAAAAC9yBkB-sUCLHoizpoBTdvbkcS3md)
+The problem can be found at the following link: [Question Link](https://www.geeksforgeeks.org/problems/minimum-spanning-tree/1?_gl=1*1wpb3kk*_up*MQ..*_gs*MQ..&gclid=CjwKCAiA8t7YBhB2EiwAzCSaBLaqNkv4pl7nH9eFkJt9Y1Y5q-6Ld4eI4JXAh5unwlNQISOnHG0NRxoCuJIQAvD_BwE&gbraid=0AAAAAC9yBkAmsYmjeMeWSDHRL3Zlom3e2)
 
 ### Problem Description
 
-**Task:** Given a weighted directed graph of V vertices numbered from 0 to V - 1, represented by a 2D array edges[][], where each element edges[i] = {u, v, w} denotes a directed edge from vertex u to vertex v with cost w, along with three integers src, dst, and k.Find the minimum cost to travel from src to dst using at most k intermediate nodes. If no such path exists, return -1.Note: Since the graph is directed, the cost from vertex u to vertex v may differ from the cost from vertex v to vertex u.Examples:Input: V = 6, edges[][] = [[0, 1, 10], [1, 2, 20], [1, 3, 10], [2, 5, 30], [3, 4, 10], [4, 5, 10]], src = 0, dst = 5, k = 2
+**Task:** Given an undirected, weighted, and connected graph represented by an adjacency list adj[][][], where adj[u] contains pairs [v, w] representing an edge between vertices u and v with weight w.A Minimum Spanning Tree (MST) is a subset of edges that connects all vertices of the graph without forming any cycle and has the minimum possible total edge weight.Find the total weight of the Minimum Spanning Tree (MST) using Prim's Algorithm.Examples:Input: adj[][][] = [[[1, 5], [2, 1]], [[0, 5], [2, 3]], [[0, 1], [1, 3]]]
 
 #### Examples
 
@@ -12,42 +12,61 @@ The problem can be found at the following link: [Question Link](https://www.geek
 
 - **Output:**
 ```text
-20Explanation: Since k is 1, the the green-colored path can be taken with a minimum cost of 20.
+4 The MST contains edges (0, 2) with weight 1 and (1, 2) with weight 3. The total weight is 1 + 3 = 4.Input: adj[][][] = [[[1, 5]], [[0, 5]]] Output: 5 Explanation: Only one Spanning Tree is possible which has a weight of 5.
 ```
-- **Explanation:** Route marked with a red arrow takes cost = 10 + 10 + 10 + 10 = 40 using three nodes. Route marked with green arrow takes cost = 10 + 20 + 30 = 60 using two nodes. Since there can be at most 2 nodes, the answer will be 60. Input: V = 3, edges[][] = [[0, 1, 10], [0, 2, 50], [1, 2, 10]], src = 0, dst = 2, k = 1
 
 ### Time and Auxiliary Space Complexity
 
-- **Expected Time Complexity:** O(k * E)
-- **Expected Auxiliary Space Complexity:** O(V)
+- **Expected Time Complexity:** O((V + E) log V)
+- **Expected Auxiliary Space Complexity:** O(V + E)
 
 ### Accepted Solutions (1)
 
 #### Solution 1 (C++)
 
-- **Submitted:** 2026-12-07 21:33:22
+- **Submitted:** 2026-12-08 22:17:35
 - **Status:** Correct
 - **Marks:** 4
 
 ```cpp
 class Solution {
   public:
-    int findCheapestCost(int V, vector<vector<int>>& edges, int src, int dst, int k) {
-        vector<int> dist(V, INT_MAX);
-        dist[src] = 0;
-        for (int i = 0; i <= k; i++) {
-            vector<int> temp = dist;
-            for (auto &e : edges) {
-                int u = e[0], v = e[1], w = e[2];
-                if (dist[u] != INT_MAX && dist[u] + w < temp[v]) {
-                    temp[v] = dist[u] + w;
-                }
+    int primMST(vector<vector<vector<int>>> &adj) {
+        // code here
+
+        int V = adj.size();
+
+        vector<bool> visited(V, false);
+
+        int sum = 0;
+
+        priority_queue<pair<int, int>, vector<pair<int, int>>, greater<pair<int, int>>> pq;
+
+        pq.push({0, 0});
+
+        while (!pq.empty()) {
+
+            auto [wt, u] = pq.top();
+            pq.pop();
+
+            if (visited[u]) continue;
+
+            sum += wt;
+
+            visited[u] = true;
+
+            for (auto& edge : adj[u]) {
+
+                int v = edge[0];
+                int w = edge[1];
+
+                pq.push({w, v});
             }
-            dist = temp;
         }
-        return dist[dst] == INT_MAX ? -1 : dist[dst];
+
+        return sum;
     }
 };
 ```
 
-*Generated on: 12/7/2026, 9:33:43 PM*
+*Generated on: 12/8/2026, 10:17:56 PM*
