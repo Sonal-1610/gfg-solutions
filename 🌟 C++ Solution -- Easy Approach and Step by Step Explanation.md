@@ -1,156 +1,165 @@
 ## 01. 🌟 C++ Solution || Easy Approach and Step by Step Explanation
 
-The problem can be found at the following link: [Question Link](https://www.geeksforgeeks.org/problems/shortest-path-in-weighted-undirected-graph/1)
+The problem can be found at the following link: [Question Link](https://www.geeksforgeeks.org/problems/minimize-the-heights3351/1?_gl=1*n63qnq*_up*MQ..*_gs*MQ..&gclid=Cj0KCQiA85jZBhCrARIsAE592k8gGVo9BkBGlWB7wr_6oI2S3DP-sGLWZHi9krnkCvudeflnCgg0EtEaAp-SEALw_wcB&gbraid=0AAAAAC9yBkDAjeqx73xvTtqzRNkXcIpI5)
 
 ### Problem Description
 
-**Task:** Given an undirected weighted graph with V vertices numbered from 1 to V, represented by an adjacency list adj[][][], where adj[u] contains pairs [v, w] representing an undirected edge between vertices u and v with weight w.You are also given two vertices src and dest. Find the shortest path from src to dest.If multiple shortest paths exist with the same total weight, return the one whose sequence of vertices is lexicographically smallest.If no path exists between src and dest, return {-1}.Note: The graph contains only positive-weighted edges, and the adjacency list follows 1-based indexing.Examples:Input: adj[][][] = [[[2, 2], [4, 1]], [[1, 2], [5, 5], [3, 4]], [[2, 4], [4, 3], [5, 1]], [[1, 1], [3, 3]], [[2, 5], [3, 1]]], src = 1, dest = 5Output: [1, 4, 3, 5]
+**Task:** Given an array arr[] representing the heights of n towers and a positive integer k. For each tower, perform exactly one of the following operations exactly once:Increase its height by k, orDecrease its height by k.After performing the operation on every tower, the height of any tower must not become negative.Return the minimum possible difference between the heights of the tallest and the shortest towers after modifying all the towers.Examples :Input: k = 2, arr[] = [1, 5, 8, 10]
 
 #### Examples
 
 ##### Example 1
 
-- **Explanation:** Since there is no path between vertices 1 and 5, so return [-1].
+- **Output:**
+```text
+5
+```
+- **Explanation:** The array can be modified as [1+k, 5-k, 8-k, 10-k] = [3, 3, 6, 8]. The difference between the largest and the smallest is 8-3 = 5.
+
+##### Example 2
+
+- **Input:**
+```text
+k = 3, arr[] = [3, 9, 12, 16, 20]
+```
+- **Output:**
+```text
+11
+```
+- **Explanation:** The array can be modified as [3+k, 9+k, 12-k, 16-k, 20-k] = [6, 12, 9, 13, 17]. The difference between the largest and the smallest is 17-6 = 11.
 
 ### Time and Auxiliary Space Complexity
 
-- **Expected Time Complexity:** O((V + E) log V)
-- **Expected Auxiliary Space Complexity:** O(V + E)
+- **Expected Time Complexity:** O(n log n)
+- **Expected Auxiliary Space Complexity:** O(1)
 
-### Accepted Solutions (2)
+### Accepted Solutions (4)
 
 #### Solution 1 (C++)
 
-- **Submitted:** 2026-12-18 22:21:41
+- **Submitted:** 2026-12-19 22:08:47
 - **Status:** Correct
 - **Marks:** 0
 
 ```cpp
 class Solution {
-  public:
-    vector<int> shortestPath(vector<vector<vector<int>>> &adj, int src, int dest) {
-        int n = adj.size();
+public:
+    int getMinDiff(vector<int>& arr, int k) {
+        int n = arr.size();
+        if (n == 1) return 0;  // If there's only one tower, difference is 0.
 
-        vector<int> dist(n+1, INT_MAX);
-        vector<int> parent(n+1, 0);
+        // Sort the array to handle elements in order.
+        sort(arr.begin(), arr.end());
 
-        for(int i = 1; i<= n ; i++){
-            parent[i] = i;
+        // Initialize the result as the difference between the max and min height in the sorted array.
+        int result = arr[n - 1] - arr[0];
+
+        // The smallest possible height and largest possible height after adjusting with k
+        int smallest = arr[0] + k;
+        int largest = arr[n - 1] - k;
+
+        // Traverse through the array to explore the different possibilities
+        for (int i = 0; i < n - 1; i++) {
+            int minHeight = min(smallest, arr[i + 1] - k);
+            int maxHeight = max(largest, arr[i] + k);
+
+            // If the new height is negative, skip to avoid invalid cases
+            if (minHeight < 0) continue;
+
+            // Update the result with the minimum possible difference
+            result = min(result, maxHeight - minHeight);
         }
 
-        // we will use reverse traverseal to create lexicographically smallest
-        dist[dest] = 0;
-
-        priority_queue<pair<int, int>, vector<pair<int, int>>, greater<pair<int, int>>> pq;
-
-        pq.push({0, dest});
-
-        while(!pq.empty()){
-            auto temp = pq.top();
-            int node = temp.second;
-            int weight = temp.first;
-            pq.pop();
-
-            if (weight > dist[node]) continue;
-
-            if(dist[node] != INT_MAX){
-                for(auto it: adj[node-1]){
-                    int adjNode = it[0];
-                    int w = it[1];
-
-                    if(w + weight < dist[adjNode]){
-                        dist[adjNode] = w + weight;
-                        pq.push({w + weight, adjNode});
-                        parent[adjNode] = node;
-                    }
-                    else if(w + weight == dist[adjNode] && node < parent[adjNode]){
-                        parent[adjNode] = node;
-                    }
-                }
-            }
-        }
-
-        if(dist[src] == INT_MAX) return {-1};
-
-        int node = src;
-        vector<int> ans;
-
-        while(parent[node] != node){
-            ans.push_back(node);
-            node = parent[node];
-        }
-        ans.push_back(dest);
-
-        return ans;
+        return result;
     }
 };
 ```
 
 #### Solution 2 (C++)
 
-- **Submitted:** 2026-12-18 22:21:32
+- **Submitted:** 2025-09-12 22:01:25
 - **Status:** Correct
-- **Marks:** 4
+- **Marks:** 0
 
 ```cpp
 class Solution {
-  public:
-    vector<int> shortestPath(vector<vector<vector<int>>> &adj, int src, int dest) {
-        int n = adj.size();
+public:
+    int getMinDiff(vector<int>& arr, int k) {
+        int n = arr.size();
+        if (n == 1) return 0;
 
-        vector<int> dist(n+1, INT_MAX);
-        vector<int> parent(n+1, 0);
+        sort(arr.begin(), arr.end());
 
-        for(int i = 1; i<= n ; i++){
-            parent[i] = i;
+        int ans = arr[n-1] - arr[0];  // initial difference
+
+        int smallest = arr[0] + k;
+        int largest = arr[n-1] - k;
+
+        for (int i = 0; i < n-1; i++) {
+            int minH = min(smallest, arr[i+1] - k);
+            int maxH = max(largest, arr[i] + k);
+
+            if (minH < 0) continue;  // skip if height becomes negative
+
+            ans = min(ans, maxH - minH);
         }
-
-        // we will use reverse traverseal to create lexicographically smallest
-        dist[dest] = 0;
-
-        priority_queue<pair<int, int>, vector<pair<int, int>>, greater<pair<int, int>>> pq;
-
-        pq.push({0, dest});
-
-        while(!pq.empty()){
-            auto temp = pq.top();
-            int node = temp.second;
-            int weight = temp.first;
-            pq.pop();
-
-            if (weight > dist[node]) continue;
-
-            if(dist[node] != INT_MAX){
-                for(auto it: adj[node-1]){
-                    int adjNode = it[0];
-                    int w = it[1];
-
-                    if(w + weight < dist[adjNode]){
-                        dist[adjNode] = w + weight;
-                        pq.push({w + weight, adjNode});
-                        parent[adjNode] = node;
-                    }
-                    else if(w + weight == dist[adjNode] && node < parent[adjNode]){
-                        parent[adjNode] = node;
-                    }
-                }
-            }
-        }
-
-        if(dist[src] == INT_MAX) return {-1};
-
-        int node = src;
-        vector<int> ans;
-
-        while(parent[node] != node){
-            ans.push_back(node);
-            node = parent[node];
-        }
-        ans.push_back(dest);
 
         return ans;
     }
 };
 ```
 
-*Generated on: 12/18/2026, 10:21:55 PM*
+#### Solution 3 (C++)
+
+- **Submitted:** 2024-11-29 20:11:38
+- **Status:** Correct
+- **Marks:** 0
+
+```cpp
+// User function template for C++
+
+class Solution {
+  public:
+    int getMinDiff(vector<int> &arr, int k) {
+        // code here
+          int n = arr.size();
+        sort(arr.begin(),arr.end());
+        int min_diff = arr[n-1] - arr[0];
+        for(int i = 1; i < n; i++){
+            if(arr[i] < k) continue;
+            int mini = min(arr[0] + k, arr[i] - k);
+            int maxi = max(arr[n-1] - k, arr[i-1] + k);
+            min_diff = min(min_diff, maxi - mini);
+        }
+        return min_diff;
+    }
+};
+```
+
+#### Solution 4 (C++)
+
+- **Submitted:** 2024-09-17 21:47:43
+- **Status:** Correct
+- **Marks:** 4
+
+```cpp
+// User function template for C++
+
+class Solution {
+  public:
+    int getMinDiff(vector<int> &arr, int k) {
+        int n = arr.size();
+        sort(arr.begin(),arr.end());
+        int min_diff = arr[n-1] - arr[0];
+        for(int i = 1; i < n; i++){
+            if(arr[i] < k) continue;
+            int mini = min(arr[0] + k, arr[i] - k);
+            int maxi = max(arr[n-1] - k, arr[i-1] + k);
+            min_diff = min(min_diff, maxi - mini);
+        }
+        return min_diff;
+    }
+};
+```
+
+*Generated on: 12/19/2026, 10:09:11 PM*
