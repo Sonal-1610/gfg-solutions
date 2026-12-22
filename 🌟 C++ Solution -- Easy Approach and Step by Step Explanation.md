@@ -1,56 +1,49 @@
 ## 01. 🌟 C++ Solution || Easy Approach and Step by Step Explanation
 
-The problem can be found at the following link: [Question Link](https://www.geeksforgeeks.org/problems/longest-common-substring1452/1)
+The problem can be found at the following link: [Question Link](https://www.geeksforgeeks.org/problems/total-point-counts-from-intervals/1?_gl=1*2ictzn*_up*MQ..*_gs*MQ..&gclid=Cj0KCQiA3KjZBhDWARIsAKJESt8iNbTB2PuIA0BX7K2tlmDKYVlCe51WmS4NASyZsvyCmJ8GvRNhi5EaAlaeEALw_wcB&gbraid=0AAAAAC9yBkCC1l4EOuZEtm6Pq7PA8XDdW)
 
 ### Problem Description
 
-**Task:** Given two strings s1 and s2, find the length of the longest substring that appears in both strings.Note: The comparison is case-sensitive, meaning uppercase and lowercase characters are considered different (e.g., 'A' ≠ 'a').Examples:Input: s1 = "acbc", s2 = "abc"Output: 2Explanation: The longest common substring is "bc", which has a length of 2.Input: s1 = "YZ", s2 = "yz"
-
-#### Examples
-
-##### Example 1
-
-- **Output:**
-```text
-0Explanation: Comparison is case-sensitive, so 'Y' ≠ 'y' and 'Z' ≠ 'z'. Hence, no common substring exists.Input: s1 = "abc", s2 = ""Output: 0Explanation: Since the second string is empty, no common substring exists.
-```
+**Task:** Given an integer n representing the number of points numbered from 0 to n - 1 and a 2D array intervals[][], where each intervals[i] = [l, r, count] represents an operation that adds count to every point in the range [l, r] (inclusive).Initially, the count at each point is 0. Return an array of size n containing the total count at each point after applying all the given operations.Examples:Input: n = 5, intervals[][] = [[0, 1, 9], [1, 3, 5], [2, 4, 7]]Output: [9, 14, 12, 12, 7]Explanation: Initially, all points have a count of 0.Interval [0, 1, 9] updates the counts to [9, 9, 0, 0, 0].Interval [1, 3, 5] updates the counts to [9, 14, 5, 5, 0].Interval [2, 4, 7] updates the counts to [9, 14, 12, 12, 7].Input: n = 4, intervals[][] = [[0, 2, 2], [1, 3, 3]]Output: [2, 5, 5, 3]Explanation: Initially, all points have a count of 0. Interval [0, 2, 2] updates the counts to [2, 2, 2, 0]. Interval [1, 3, 3] updates the counts to [2, 5, 5, 3].
 
 ### Time and Auxiliary Space Complexity
 
-- **Expected Time Complexity:** O(m * n)
-- **Expected Auxiliary Space Complexity:** O(n)
+- **Expected Time Complexity:** O(m + n)
+- **Expected Auxiliary Space Complexity:** O(1)
 
 ### Accepted Solutions (1)
 
 #### Solution 1 (C++)
 
-- **Submitted:** 2026-12-20 21:21:20
+- **Submitted:** 2026-12-22 22:06:46
 - **Status:** Correct
-- **Marks:** 4
+- **Marks:** 2
 
 ```cpp
 class Solution {
   public:
-    int longCommSubstr(string& s1, string& s2) {
-        int m = s1.size(), n = s2.size();
-        if (m == 0 || n == 0) return 0;
-        vector<int> prev(n + 1, 0), curr(n + 1, 0);
-        int ans = 0;
-        for (int i = 1; i <= m; i++) {
-            for (int j = 1; j <= n; j++) {
-                if (s1[i - 1] == s2[j - 1]) {
-                    curr[j] = prev[j - 1] + 1;
-                    ans = max(ans, curr[j]);
-                } else {
-                    curr[j] = 0;
-                }
-            }
-            prev = curr;
-            fill(curr.begin(), curr.end(), 0);
+    vector<int> pointCounts(int n, vector<vector<int>> &intervals) {
+        // code here
+        int rows = intervals.size();
+        int cols = intervals[0].size();
+       vector<int> arr(n+1,0);
+        for(int i=0;i<rows;i++){
+        
+                int start=intervals[i][0];
+                int end=intervals[i][1];
+                int add=intervals[i][2];
+                arr[start] += add;
+                arr[end+1] -= add;
+            
         }
-        return ans;
+        for(int i=1;i<n;i++){
+            arr[i]=arr[i-1]+arr[i];
+        }
+        arr.resize(n);
+
+        return arr;
     }
 };
 ```
 
-*Generated on: 12/20/2026, 9:21:41 PM*
+*Generated on: 12/22/2026, 10:07:07 PM*
