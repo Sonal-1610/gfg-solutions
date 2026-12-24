@@ -1,49 +1,65 @@
 ## 01. 🌟 C++ Solution || Easy Approach and Step by Step Explanation
 
-The problem can be found at the following link: [Question Link](https://www.geeksforgeeks.org/problems/total-point-counts-from-intervals/1?_gl=1*2ictzn*_up*MQ..*_gs*MQ..&gclid=Cj0KCQiA3KjZBhDWARIsAKJESt8iNbTB2PuIA0BX7K2tlmDKYVlCe51WmS4NASyZsvyCmJ8GvRNhi5EaAlaeEALw_wcB&gbraid=0AAAAAC9yBkCC1l4EOuZEtm6Pq7PA8XDdW)
+The problem can be found at the following link: [Question Link](https://www.geeksforgeeks.org/problems/longest-equal-subarray-with-at-most-k-increments/1?_gl=1*r2uxjy*_up*MQ..&gclid=CjwKCAiA_63ZBhBpEiwASTBhpFwFxDKySSSYh5YZE7mHE6-5mAYZaaT6pAkJSmHtHwushBywoLxpNBoCBc8QAvD_BwE&gbraid=0AAAAAC9yBkAE_qC1jR4ZOnHU-6Uu-biQG)
 
 ### Problem Description
 
-**Task:** Given an integer n representing the number of points numbered from 0 to n - 1 and a 2D array intervals[][], where each intervals[i] = [l, r, count] represents an operation that adds count to every point in the range [l, r] (inclusive).Initially, the count at each point is 0. Return an array of size n containing the total count at each point after applying all the given operations.Examples:Input: n = 5, intervals[][] = [[0, 1, 9], [1, 3, 5], [2, 4, 7]]Output: [9, 14, 12, 12, 7]Explanation: Initially, all points have a count of 0.Interval [0, 1, 9] updates the counts to [9, 9, 0, 0, 0].Interval [1, 3, 5] updates the counts to [9, 14, 5, 5, 0].Interval [2, 4, 7] updates the counts to [9, 14, 12, 12, 7].Input: n = 4, intervals[][] = [[0, 2, 2], [1, 3, 3]]Output: [2, 5, 5, 3]Explanation: Initially, all points have a count of 0. Interval [0, 2, 2] updates the counts to [2, 2, 2, 0]. Interval [1, 3, 3] updates the counts to [2, 5, 5, 3].
+**Task:** Given an array arr[] of positive integers and an integer k, find the maximum length of a contiguous subarray whose elements can be made equal using at most k increments.In one operation, you can increment any element of the array by 1. An element can be incremented multiple times, but the total number of operations must not exceed k.Note: You can only increase the elements, not decrease them.Examples:Input: arr[] = [2, 4, 8, 5, 9, 6], k = 6Output: 3Explanation: The subarray [8, 5, 9] can be converted into [9, 9, 9] using 5 increments. Hence, the maximum possible length is 3.Input: arr[] = [2, 2, 4], k = 10Output: 3Explanation: The entire array can be converted into [4, 4, 4] using 4 increments.Input: arr[] = [1, 2, 3, 4], k = 2Output: 2Explanation: The subarray [1, 2] can be converted into [2, 2] using 1 increment. No subarray of length 3 can be made equal within 2 increments.
 
 ### Time and Auxiliary Space Complexity
 
-- **Expected Time Complexity:** O(m + n)
-- **Expected Auxiliary Space Complexity:** O(1)
+- **Expected Time Complexity:** O(n)
+- **Expected Auxiliary Space Complexity:** O(n)
 
 ### Accepted Solutions (1)
 
 #### Solution 1 (C++)
 
-- **Submitted:** 2026-12-22 22:06:46
+- **Submitted:** 2026-12-24 21:28:49
 - **Status:** Correct
-- **Marks:** 2
+- **Marks:** 4
 
 ```cpp
 class Solution {
   public:
-    vector<int> pointCounts(int n, vector<vector<int>> &intervals) {
+    int longestEqualK(vector<int>& arr, int k) {
         // code here
-        int rows = intervals.size();
-        int cols = intervals[0].size();
-       vector<int> arr(n+1,0);
-        for(int i=0;i<rows;i++){
-        
-                int start=intervals[i][0];
-                int end=intervals[i][1];
-                int add=intervals[i][2];
-                arr[start] += add;
-                arr[end+1] -= add;
-            
-        }
-        for(int i=1;i<n;i++){
-            arr[i]=arr[i-1]+arr[i];
-        }
-        arr.resize(n);
+        int n = arr.size();
+        int l = 0;
+        int r = 0;
+        deque<int>q = {arr[0]};
+        long long maxi = arr[0];
+        long long sum = arr[0];
+        long long ans = 0;
 
-        return arr;
+        while(true){
+
+            long long size = r-l+1;
+            long long need = ((size*maxi)-sum);
+
+            if(need<=k){
+                ans = max(ans,size);
+                r++;
+                if(r>=n)break;
+
+                sum+=arr[r];
+                while(!q.empty() && q.back()<arr[r])q.pop_back();
+                q.push_back(arr[r]);
+                maxi = q.front();
+            }
+            else {
+
+                sum-=arr[l];
+                if(arr[l]==q.front())q.pop_front();
+                maxi = q.front();
+                l++;
+
+            }
+        }
+
+        return ans;
     }
 };
 ```
 
-*Generated on: 12/22/2026, 10:07:07 PM*
+*Generated on: 12/24/2026, 9:29:10 PM*
