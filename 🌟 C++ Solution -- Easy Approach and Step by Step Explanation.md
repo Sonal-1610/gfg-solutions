@@ -1,51 +1,92 @@
 ## 01. 🌟 C++ Solution || Easy Approach and Step by Step Explanation
 
-The problem can be found at the following link: [Question Link](https://www.geeksforgeeks.org/problems/minimum-deques-to-sort-an-array/1?_gl=1*1jje3un*_up*MQ..&gclid=CjwKCAiA_63ZBhBpEiwASTBhpFwFxDKySSSYh5YZE7mHE6-5mAYZaaT6pAkJSmHtHwushBywoLxpNBoCBc8QAvD_BwE&gbraid=0AAAAAC9yBkAE_qC1jR4ZOnHU-6Uu-biQG)
+The problem can be found at the following link: [Question Link](https://www.geeksforgeeks.org/problems/lexicographically-largest-bitonic-sequence--104046/1?_gl=1*94t9sh*_up*MQ..*_gs*MQ..&gclid=Cj0KCQiAi8PZBhDKARIsAMAwa62ZEgEZeZh3qWOLSzmrDUIlfslm41XIaFX5AR8LTJlTmMceSVN84NYaAt_gEALw_wcB&gbraid=0AAAAAC9yBkC72fIOk86ym3__ZW2CfTwue)
 
 ### Problem Description
 
-**Task:** Given an array arr[] of distinct integers, find the minimum number of deques required to arrange the elements in increasing order.Process the elements from left to right. Each element must be inserted at either the front or the back of any existing deque, or into a new empty deque.Once inserted, an element cannot be moved or removed.After processing all elements, each deque must contain its elements in increasing order. The deques can be arranged in some order such that concatenating them gives the sorted array.Examples:Input: arr[] = [3, 6, 0, 9, 5, 4]Output: 2Explanation: After inserting 3, 6, 0, 9, deque holds [0, 3, 6, 9], and 5 cannot be inserted at either end while maintaining the increasing order. Hence, one deque is not enough. The elements can be arranged into two deques: [0, 3] and [4, 5, 6, 9]. Concatenating them forms a sorted array. Hence, the minimum number of deques required is 2.Input: arr[] = [50, 45, 55, 60, 65, 40, 70, 35, 30, 75]Output: 1Explanation: All elements can be inserted into a single deque to obtain [30, 35, 40, 45, 50, 55, 60, 65, 70, 75]. Hence, only one deque is required.
+**Task:** Given three integers n, l and r, construct the lexicographically largest bitonic sequence of length n such that every element lies within the range [l, r] (inclusive). A bitonic sequence is a sequence that first strictly increases and then strictly decreases, with exactly one peak element.Both the strictly increasing and strictly decreasing parts must contain at least two elements each, including the common peak element. If no such sequence can be constructed, return [-1].Examples:Input: n = 5, l = 3, r = 10Output: [9, 10, 9, 8, 7]Explanation: The sequence strictly increases from 9 to 10 and then strictly decreases from 10 to 7. It is the lexicographically largest valid bitonic sequence of length 5 within the given range.Input: n = 7, l = 2, r = 5Output: [2, 3, 4, 5, 4, 3, 2]Explanation: The sequence strictly increases from 2 to 5 and then strictly decreases from 5 to 2.Input: n = 6, l = 1, r = 3Output: [-1]Explanation: The maximum possible length of a bitonic sequence is 5. Therefore, constructing a sequence of length 6 is not possible.
 
 ### Time and Auxiliary Space Complexity
 
-- **Expected Time Complexity:** O(n log n)
-- **Expected Auxiliary Space Complexity:** O(n)
+- **Expected Time Complexity:** O(n)
+- **Expected Auxiliary Space Complexity:** O(1)
 
-### Accepted Solutions (1)
+### Accepted Solutions (2)
 
 #### Solution 1 (C++)
 
-- **Submitted:** 2026-12-26 22:06:57
+- **Submitted:** 2026-12-27 22:33:32
 - **Status:** Correct
-- **Marks:** 4
+- **Marks:** 0
 
 ```cpp
 class Solution {
   public:
-    int minDeques(vector<int>& arr) {
-        int n = arr.size();
-        if (n == 0) return 0;
+    vector<int> bitonicArray(int n, int l, int r) {
+        // code here
+        vector<int> ans(n);
+        int i;
 
-        vector<int> idx(n);
-        iota(idx.begin(), idx.end(), 0);
-
-        // Sort indices according to element values
-        sort(idx.begin(), idx.end(), [&](int a, int b) {
-            return arr[a] < arr[b];
-        });
-
-        int ans = 1;
-
-        // Count local maxima
-        for (int i = 1; i < n - 1; i++) {
-            if (idx[i] > idx[i - 1] &&
-                idx[i] > idx[i + 1]) {
-                ans++;
+        for(i=1;i<n-1;i++)
+        {
+            if(n-i-1<=(r-l) && i<=(r-l))
+            {
+                break;
             }
+        }
+        ans[i]=r;
+        int temp=r;
+        for(int j=i-1;j>=0;j--)
+        {
+            if(temp<l) return {-1};
+            ans[j]=--temp;
+        }
+        for(int j=i+1;j<n;j++)
+        {
+            if(temp<l) return {-1};
+            ans[j]=--r;
         }
         return ans;
     }
 };
 ```
 
-*Generated on: 12/26/2026, 10:07:16 PM*
+#### Solution 2 (C++)
+
+- **Submitted:** 2026-12-27 22:33:25
+- **Status:** Correct
+- **Marks:** 2
+
+```cpp
+class Solution {
+  public:
+    vector<int> bitonicArray(int n, int l, int r) {
+        // code here
+        vector<int> ans(n);
+        int i;
+
+        for(i=1;i<n-1;i++)
+        {
+            if(n-i-1<=(r-l) && i<=(r-l))
+            {
+                break;
+            }
+        }
+        ans[i]=r;
+        int temp=r;
+        for(int j=i-1;j>=0;j--)
+        {
+            if(temp<l) return {-1};
+            ans[j]=--temp;
+        }
+        for(int j=i+1;j<n;j++)
+        {
+            if(temp<l) return {-1};
+            ans[j]=--r;
+        }
+        return ans;
+    }
+};
+```
+
+*Generated on: 12/27/2026, 10:33:45 PM*
