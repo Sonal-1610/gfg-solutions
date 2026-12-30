@@ -1,92 +1,55 @@
 ## 01. 🌟 C++ Solution || Easy Approach and Step by Step Explanation
 
-The problem can be found at the following link: [Question Link](https://www.geeksforgeeks.org/problems/lexicographically-largest-bitonic-sequence--104046/1?_gl=1*94t9sh*_up*MQ..*_gs*MQ..&gclid=Cj0KCQiAi8PZBhDKARIsAMAwa62ZEgEZeZh3qWOLSzmrDUIlfslm41XIaFX5AR8LTJlTmMceSVN84NYaAt_gEALw_wcB&gbraid=0AAAAAC9yBkC72fIOk86ym3__ZW2CfTwue)
+The problem can be found at the following link: [Question Link](https://www.geeksforgeeks.org/problems/bridge-and-torch-problem/1?_gl=1*77pw6y*_up*MQ..*_gs*MQ..&gclid=CjwKCAiA9NLZBhBGEiwAQgKKct6ejwe7cnZRRQxTLYBVtHwtSdg_N282m4UK6MvrYMHweBfiDxl3zRoCTlQQAvD_BwE&gbraid=0AAAAAC9yBkDNNowsvr7A7aSs1-qykj4VH)
 
 ### Problem Description
 
-**Task:** Given three integers n, l and r, construct the lexicographically largest bitonic sequence of length n such that every element lies within the range [l, r] (inclusive). A bitonic sequence is a sequence that first strictly increases and then strictly decreases, with exactly one peak element.Both the strictly increasing and strictly decreasing parts must contain at least two elements each, including the common peak element. If no such sequence can be constructed, return [-1].Examples:Input: n = 5, l = 3, r = 10Output: [9, 10, 9, 8, 7]Explanation: The sequence strictly increases from 9 to 10 and then strictly decreases from 10 to 7. It is the lexicographically largest valid bitonic sequence of length 5 within the given range.Input: n = 7, l = 2, r = 5Output: [2, 3, 4, 5, 4, 3, 2]Explanation: The sequence strictly increases from 2 to 5 and then strictly decreases from 5 to 2.Input: n = 6, l = 1, r = 3Output: [-1]Explanation: The maximum possible length of a bitonic sequence is 5. Therefore, constructing a sequence of length 6 is not possible.
+**Task:** Given an array times[] of positive distinct integers, where times[i] represents the time taken by the i-th person to cross a bridge. There are n people standing on one side of the bridge. They have only one torch, and the bridge cannot be crossed without it.The bridge can hold at most two people at a time.When two people cross together, they must move at the slower person's pace.Their crossing time is the maximum of their individual crossing times.The torch must be brought back whenever necessary so that the remaining people can cross the bridge. Find the minimum total time required for all people to cross the bridge.Note: A larger crossing time indicates a slower person.Examples:Input: times[] = [1, 2, 5, 8]Output: 15Explanation:First, the persons taking 1 and 2 minutes cross the bridge, taking 2 minutes.
+Then, the person taking 1 minute returns with the torch, taking 1 minute.
+Next, the persons taking 5 and 8 minutes cross the bridge, taking 8 minutes.
+Then, the person taking 2 minutes returns with the torch, taking 2 minutes.
+Finally, the persons taking 1 and 2 minutes cross again, taking 2 minutes.
+Thus, the minimum total time is 2 + 1 + 8 + 2 + 2 = 15 minutes.Input: times[] = [10, 20, 30]
+
+#### Examples
+
+##### Example 1
+
+- **Output:**
+```text
+60
+```
+- **Explanation:** The minimum total time is 20 + 10 + 30 = 60 minutes.
 
 ### Time and Auxiliary Space Complexity
 
-- **Expected Time Complexity:** O(n)
+- **Expected Time Complexity:** O(n log n)
 - **Expected Auxiliary Space Complexity:** O(1)
 
-### Accepted Solutions (2)
+### Accepted Solutions (1)
 
 #### Solution 1 (C++)
 
-- **Submitted:** 2026-12-27 22:33:32
+- **Submitted:** 2026-12-30 22:36:45
 - **Status:** Correct
-- **Marks:** 0
+- **Marks:** 4
 
 ```cpp
 class Solution {
   public:
-    vector<int> bitonicArray(int n, int l, int r) {
-        // code here
-        vector<int> ans(n);
-        int i;
-
-        for(i=1;i<n-1;i++)
-        {
-            if(n-i-1<=(r-l) && i<=(r-l))
-            {
-                break;
-            }
-        }
-        ans[i]=r;
-        int temp=r;
-        for(int j=i-1;j>=0;j--)
-        {
-            if(temp<l) return {-1};
-            ans[j]=--temp;
-        }
-        for(int j=i+1;j<n;j++)
-        {
-            if(temp<l) return {-1};
-            ans[j]=--r;
-        }
-        return ans;
+    int findMin(int n, vector<int>& times) {
+        if(n == 1) return times[0];
+        if(n == 2) return max(times[0], times[1]);
+        if(n == 3) return times[0]+times[1]+times[2];
+        int choice1 = 2*times[0]+times[n-1]+times[n-2];
+        int choice2 = times[0]+2*times[1]+times[n-1];
+        return min(choice1, choice2)+findMin(n-2, times);
+    }
+    int minTime(vector<int>& times) {
+        sort(times.begin(), times.end());
+        return findMin(times.size(), times);
     }
 };
 ```
 
-#### Solution 2 (C++)
-
-- **Submitted:** 2026-12-27 22:33:25
-- **Status:** Correct
-- **Marks:** 2
-
-```cpp
-class Solution {
-  public:
-    vector<int> bitonicArray(int n, int l, int r) {
-        // code here
-        vector<int> ans(n);
-        int i;
-
-        for(i=1;i<n-1;i++)
-        {
-            if(n-i-1<=(r-l) && i<=(r-l))
-            {
-                break;
-            }
-        }
-        ans[i]=r;
-        int temp=r;
-        for(int j=i-1;j>=0;j--)
-        {
-            if(temp<l) return {-1};
-            ans[j]=--temp;
-        }
-        for(int j=i+1;j<n;j++)
-        {
-            if(temp<l) return {-1};
-            ans[j]=--r;
-        }
-        return ans;
-    }
-};
-```
-
-*Generated on: 12/27/2026, 10:33:45 PM*
+*Generated on: 12/30/2026, 10:37:07 PM*
